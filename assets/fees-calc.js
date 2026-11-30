@@ -30,11 +30,11 @@
   };
   var DEFAULTS = AR ? [
     ['عقد النظافة', 85000], ['كهرباء المناطق المشتركة', 70000], ['الصيانة العامة', 60000],
-    ['أتعاب مدير العقار', 48000], ['عقد صيانة المصاعد', 24000], ['صيانة أنظمة السلامة', 12000],
+    ['رسوم إدارة الاتحاد', 48000], ['عقد صيانة المصاعد', 24000], ['صيانة أنظمة السلامة', 12000],
     ['صيانة الحدائق', 10000], ['فواتير المياه', 8000], ['المراجع الخارجي', 6000]
   ] : [
     ['Cleaning contract', 85000], ['Common-area electricity', 70000], ['General maintenance', 60000],
-    ['Property manager fee', 48000], ['Elevator maintenance contract', 24000], ['Fire and safety systems', 12000],
+    ['Association management fee', 48000], ['Elevator maintenance contract', 24000], ['Fire and safety systems', 12000],
     ['Landscaping', 10000], ['Water bills', 8000], ['External auditor', 6000]
   ];
   var WA = '966563838599';
