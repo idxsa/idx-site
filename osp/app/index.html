@@ -225,6 +225,7 @@ main{padding-bottom:96px;min-width:0}
 (function () {
   "use strict";
   var API = "https://hscwuuqkizupczcvcacv.supabase.co/functions/v1/dashboard";
+  var LEADS_API = "https://hscwuuqkizupczcvcacv.supabase.co/functions/v1/leads";
   var BOT = "966565020464";
   var TK = "osp_dash_token", LK = "osp_dash_login", CK = "osp_dash_cache";
   var $ = function (id) { return document.getElementById(id); };
@@ -261,7 +262,7 @@ main{padding-bottom:96px;min-width:0}
     if (TOKEN) h.Authorization = "Bearer " + TOKEN;
     var ctl = window.AbortController ? new AbortController() : null;
     var to = setTimeout(function () { if (ctl) ctl.abort(); }, (opt && opt.timeout) || 30000);
-    return fetch(API, { method: "POST", headers: h, body: JSON.stringify(Object.assign({ action: action }, extra || {})), signal: ctl ? ctl.signal : undefined }).then(function (r) {
+    return fetch((opt && opt.url) || API, { method: "POST", headers: h, body: JSON.stringify(Object.assign({ action: action }, extra || {})), signal: ctl ? ctl.signal : undefined }).then(function (r) {
       clearTimeout(to);
       return r.json().catch(function () { return { error: "تعذّر الاتصال" }; }).then(function (j) {
         if (r.status === 401) { sessionEnded(); throw new Error("انتهت الجلسة"); }
@@ -405,7 +406,7 @@ main{padding-bottom:96px;min-width:0}
 
   // ===================== الهيكل =====================
   var TABS = [["home", "🏠", "الرئيسية"], ["decide", "✅", "قراراتك"], ["maint", "🛠️", "الصيانة"], ["fees", "💰", "الرسوم"], ["more", "☰", "المزيد"]];
-  var MORE = [["custody", "💼", "العهدة", "رصيد المشرف وحركاته"], ["services", "⚙️", "الخدمات والأسعار", "تشغيل وإيقاف وتعديل الأسعار"], ["issues", "📝", "الخيارات الجاهزة", "خيارات المشاكل اللي تظهر في البلاغات"], ["audit", "📜", "سجل التعديلات", "مين سوّى وش ومتى"], ["roadmap", "🗺️", "خارطة الطريق", "الأفكار المؤجلة ومتى نرجع لها"]];
+  var MORE = [["leads", "🎯", "عملاء الحاسبة", "مين استخدم حاسبة الرسوم ووين وصلت متابعته"], ["custody", "💼", "العهدة", "رصيد المشرف وحركاته"], ["services", "⚙️", "الخدمات والأسعار", "تشغيل وإيقاف وتعديل الأسعار"], ["issues", "📝", "الخيارات الجاهزة", "خيارات المشاكل اللي تظهر في البلاغات"], ["audit", "📜", "سجل التعديلات", "مين سوّى وش ومتى"], ["roadmap", "🗺️", "خارطة الطريق", "الأفكار المؤجلة ومتى نرجع لها"]];
   var ALL = TABS.map(function (t) { return t[0]; }).concat(MORE.map(function (t) { return t[0]; }));
   var TAB = null, built = false;
   function buildNav() {
@@ -427,7 +428,7 @@ main{padding-bottom:96px;min-width:0}
     [].forEach.call(document.querySelectorAll("#tabbar button"), function (b) { b.classList.toggle("on", b.getAttribute("data-t") === top); });
     [].forEach.call(document.querySelectorAll("#side button"), function (b) { b.classList.toggle("on", b.getAttribute("data-t") === t); });
     window.scrollTo(0, 0);
-    ({ home: home, decide: decide, maint: maint, fees: fees, more: more, custody: custody, services: services, issues: issues, audit: audit, roadmap: roadmap })[t]();
+    ({ home: home, decide: decide, maint: maint, fees: fees, more: more, custody: custody, leads: leads, services: services, issues: issues, audit: audit, roadmap: roadmap })[t]();
   }
   function setBadge(n) {
     [].forEach.call(document.querySelectorAll('[data-t="decide"]'), function (b) {
@@ -881,6 +882,53 @@ main{padding-bottom:96px;min-width:0}
       });
       app.appendChild(g);
     });
+  }
+
+  // ===================== عملاء الحاسبة =====================
+  var LST = { new: ["🆕 جديد", "warn"], contacted: ["📞 تواصلت", ""], interested: ["🔥 مهتم", "warn"], trial: ["🧪 تجربة مجانية", "warn"], client: ["✅ عميل", "ok"], lost: ["❌ غير مهتم", "bad"] };
+  var LNX = { contacted: "📞 تواصلت", interested: "🔥 مهتم", trial: "🧪 بدأ التجربة", client: "✅ صار عميل", lost: "❌ غير مهتم" };
+  function leadsApi(action, extra) { return api(action, extra, { url: LEADS_API }); }
+  function leadsSet(x, extra, okMsg) {
+    return leadsApi("set", Object.assign({ id: x.id }, extra)).then(function () { if (okMsg) toast(okMsg); delete C.leads; leads(); }, function (e) { toast(e.message, true); });
+  }
+  function leadNote(x) {
+    var inp = el("textarea", { placeholder: "مثلاً: يبي عرض بعد رمضان", "aria-label": "ملاحظة" }); inp.value = x.note || "";
+    var ok = el("button", { class: "btn", type: "button", text: "حفظ", on: { click: function () { closeSheet(); leadsSet(x, { note: inp.value }, "انحفظت الملاحظة"); } } });
+    sheet("ملاحظة — " + localNum(x.phone), [inp, el("div", { class: "row" }, [el("button", { class: "btn ghost", type: "button", text: "إلغاء", on: { click: closeSheet } }), ok])]);
+  }
+  function localNum(p) { p = String(p || ""); return p.indexOf("966") === 0 ? "0" + p.slice(3) : p; }
+  function leads() {
+    var myTab = TAB, c = cached("leads");
+    function render(r) {
+      if (TAB !== myTab) return;
+      clear(app);
+      app.appendChild(head("عملاء الحاسبة", "من حاسبة رسوم اتحاد الملاك على idx.sa — المدراء أولاً", "more"));
+      var st = r.stats || {};
+      app.appendChild(el("div", { class: "kpis" }, [kpi("📊", String(st.requested || 0), "طلبوا تقرير"), kpi("💬", String(st.reached || 0), "وصلوا البوت (رقمهم عندك)"), kpi("🆕", String(st.fresh || 0), "ما تواصلت معهم", st.fresh ? "bad" : ""), kpi("✅", String(st.clients || 0), "صاروا عملاء", "good")]));
+      if (!r.rows.length) { app.appendChild(card([el("p", { class: "muted", style: "margin:0", text: "ما فيه عملاء للحين. أول ما أحد يرسل رمز التقرير للبوت بيطلع هنا." })])); return; }
+      var g = el("div", { class: "qgrid" });
+      r.rows.forEach(function (x) {
+        var who = x.who === "mgr" ? "🏢 مدير / رئيس جمعية" : "🏠 مالك وحدة";
+        var what = x.who === "mgr" ? [x.units != null ? money(x.units) + " وحدة" : null, x.total != null ? "ميزانية " + money(x.total) + " ر.س" : null].filter(Boolean).join(" · ") : [x.fee != null ? "رسومه " + money(x.fee) + " ر.س سنوياً" : null, x.share != null ? "نسبة \u2066" + x.share + "%\u2069" : null].filter(Boolean).join(" · ");
+        var wa = el("a", { class: "btn", href: x.wa, target: "_blank", rel: "noopener", text: "💬 تواصل" });
+        wa.addEventListener("click", function () { if (x.stage === "new") leadsSet(x, { stage: "contacted", via: "wa" }); });
+        var acts = [wa];
+        (x.next || []).filter(function (n) { return !(x.stage === "new" && n === "contacted"); }).forEach(function (n) {
+          acts.push(el("button", { class: n === "lost" ? "btn no" : "btn ghost", type: "button", text: LNX[n], on: { click: function () { leadsSet(x, { stage: n }, "تم: " + LNX[n]); } } }));
+        });
+        g.appendChild(el("div", { class: "qi" }, [
+          el("div", { class: "tp" }, [el("span", { class: "tag", text: who }), badge(LST[x.stage] || [x.stage, ""])]),
+          el("h3", { style: "direction:ltr;text-align:right", text: localNum(x.phone) }),
+          el("div", { class: "mt" }, [what ? el("span", { text: what }) : null, el("span", { text: fDT(x.created_at) })]),
+          x.note ? el("p", { class: "desc", style: "margin:8px 0 0", text: "📝 " + x.note }) : null,
+          el("div", { class: "acts" }, acts),
+          el("div", { class: "links" }, [x.report ? el("a", { href: x.report, target: "_blank", rel: "noopener", text: "📄 التقرير" }) : null, el("button", { type: "button", text: x.note ? "📝 تعديل الملاحظة" : "📝 ملاحظة", on: { click: function () { leadNote(x); } } })])
+        ]));
+      });
+      app.appendChild(g);
+    }
+    if (c) render(c); else skeleton();
+    leadsApi("list").then(function (v) { cacheSet("leads", v); render(v); }).catch(function (e) { if (TAB !== myTab || !TOKEN) return; if (!c) fail(e, function () { go(TAB); }); else toast("ما قدرنا نحدّث: " + e.message, true); });
   }
 
   boot();
