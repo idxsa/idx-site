@@ -799,6 +799,110 @@ main{padding-top:0}
 .wy.bl .go{margin-top:auto;font-weight:600;color:var(--accent-text)}
 @media (prefers-reduced-motion:reduce){.grad-text{animation:none}.bx::after{animation:none}}
 
+/* ===== works v4 ===== */
+.works2{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.wx{grid-column:span 6;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s}
+.wx.wide{grid-column:span 7}.wx.narrow{grid-column:span 5}
+@media(max-width:900px){.wx,.wx.wide,.wx.narrow{grid-column:span 12}}
+.wx:hover{box-shadow:var(--shadow)}
+.wx-vis{position:relative;height:300px;overflow:hidden;border:0;border-bottom:1px solid var(--line);padding:0;width:100%;display:block;cursor:zoom-in;background:var(--mist);text-align:inherit}
+.wx-vis img{display:block}
+.zoom-hint{position:absolute;bottom:12px;inset-inline-end:12px;background:rgba(5,5,31,.72);color:#fff;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;opacity:0;transform:translateY(6px);transition:.3s;backdrop-filter:blur(6px);z-index:3}
+.wx-vis:hover .zoom-hint,.wx-vis:focus-visible .zoom-hint{opacity:1;transform:none}
+.wx .meta{padding:22px 24px 24px;display:flex;flex-direction:column;gap:6px}
+.wx .meta h3{font-size:21px;margin-top:6px}
+.wx .meta p{color:var(--muted);font-size:15px}
+.wx-links{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-size:15px;font-weight:600}
+.wx-links a,.wx-links button{color:var(--accent-text);padding:0;font-weight:600;font-size:15px}
+.wx-links button{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.wx-links a:hover,.wx-links button:hover{opacity:.8}
+/* DRAMC */
+.dramc{background:linear-gradient(160deg,#E6F2F5,#CFE6EC)}
+[data-theme="dark"] .dramc{background:linear-gradient(160deg,#10304A,#0B1F33)}
+.mk-browser2{position:absolute;left:7%;right:7%;top:28px;bottom:-24px;background:#fff;border-radius:12px 12px 0 0;box-shadow:0 30px 60px -24px rgba(10,30,60,.45);overflow:hidden;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.mk-browser2 .mk-bar{background:#EEF0F6}
+.mk-browser2 .shot{height:calc(100% - 26px);overflow:hidden}
+.mk-browser2 .shot img{width:100%;height:auto;transition:transform 3.5s cubic-bezier(.3,.1,.3,1)}
+.wx:hover .mk-browser2{transform:translateY(-8px)}
+.wx:hover .mk-browser2 .shot img{transform:translateY(-22%)}
+/* Dental Stock */
+.dstock{background:#0B2A55}
+.ds-shot{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.wx:hover .ds-shot{transform:scale(1.05)}
+.ds-icon{position:absolute;top:14px;right:14px;width:64px;height:64px;border-radius:16px;box-shadow:0 10px 24px -8px rgba(0,0,0,.5);z-index:2}
+/* Noor */
+.noor{background:radial-gradient(ellipse at 50% 120%,#1B3550,#081426 60%,#050B18);cursor:zoom-in}
+.noor .stars{position:absolute;inset:0;background-image:radial-gradient(1.4px 1.4px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#fff,transparent),radial-gradient(1.6px 1.6px at 55% 15%,#FFE7A8,transparent),radial-gradient(1px 1px at 75% 40%,#fff,transparent),radial-gradient(1.3px 1.3px at 88% 78%,#fff,transparent),radial-gradient(1px 1px at 45% 50%,#fff,transparent),radial-gradient(1.5px 1.5px at 20% 88%,#FFE7A8,transparent),radial-gradient(1px 1px at 65% 85%,#fff,transparent),radial-gradient(1.2px 1.2px at 92% 12%,#fff,transparent);animation:twinkle 4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.45}to{opacity:1}}
+.noor .ph{position:absolute;width:128px;aspect-ratio:720/1561;border-radius:20px;background:#111;padding:4px;box-shadow:0 24px 48px -16px rgba(0,0,0,.7);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.noor .ph img{width:100%;height:100%;object-fit:cover;border-radius:16px}
+.noor .p1{left:calc(50% - 128px);top:46px;transform:rotate(-8deg)}
+.noor .p2{left:calc(50% - 10px);top:26px;transform:rotate(5deg);z-index:2}
+.wx:hover .noor .p1{transform:rotate(-12deg) translate(-14px,-6px)}
+.wx:hover .noor .p2{transform:rotate(7deg) translate(10px,-10px)}
+/* Bustan */
+.bustan{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.bustan .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.2s}
+.bustan .bg.day{opacity:0}
+.bustan.done .bg.day{opacity:1}
+.bustan .palm{position:absolute;bottom:-6%;left:8%;height:96%;width:auto;transform-origin:bottom center;transform:scale(var(--g,.5));transition:transform .45s cubic-bezier(.3,1.6,.5,1);filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.b-count{position:absolute;top:50%;right:8%;transform:translateY(-50%);background:rgba(5,5,31,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:18px 22px;color:#fff;text-align:center;min-width:170px}
+.b-word{display:block;font-weight:700;font-size:18px}
+.b-count b{display:block;font-size:56px;line-height:1.05;font-weight:700;color:#7BD9A0;direction:ltr}
+.b-count small{display:block;font-size:12px;opacity:.8;margin-top:2px}
+.b-bar{display:block;height:5px;border-radius:5px;background:rgba(255,255,255,.18);margin-top:10px;overflow:hidden}
+.b-bar em{display:block;height:100%;width:0;background:#57C27F;border-radius:5px;transition:width .3s}
+.b-count.bump b{animation:bump .3s}
+@keyframes bump{50%{transform:scale(1.18)}}
+.b-done{position:absolute;top:16px;left:50%;transform:translate(-50%,-20px);background:#57C27F;color:#0A0A6B;font-weight:700;font-size:14px;padding:7px 16px;border-radius:999px;opacity:0;transition:.5s;white-space:nowrap}
+.bustan.done .b-done{opacity:1;transform:translate(-50%,0)}
+.ripple{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid rgba(255,255,255,.8);pointer-events:none;animation:rip .7s ease-out forwards}
+@keyframes rip{to{transform:scale(6);opacity:0}}
+/* OSP featured */
+.osp2{grid-column:span 12;display:grid;grid-template-columns:1fr 1fr;background:var(--navy);color:#fff;border:0}
+[data-theme="dark"] .osp2{background:#0D0D52;border:1px solid var(--line)}
+@media(max-width:900px){.osp2{grid-template-columns:1fr}}
+.osp-art{min-height:320px;overflow:hidden;background:#DDEFE6;display:grid;place-items:center}
+.osp-art img{width:100%;height:100%;object-fit:contain;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.osp2:hover .osp-art img{transform:scale(1.04)}
+.osp-txt{padding:clamp(26px,4vw,46px);display:flex;flex-direction:column;gap:8px;justify-content:center}
+.osp-txt .tags span{background:rgba(255,255,255,.12);color:#fff}
+.osp-txt h3{font-size:clamp(24px,2.8vw,32px);margin-top:8px}
+.osp-txt p{color:rgba(255,255,255,.8);font-size:16px}
+.osp-txt ul{list-style:none;margin:10px 0 6px;display:flex;flex-direction:column;gap:8px}
+.osp-txt li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.osp-txt li::before{content:"";width:14px;height:14px;flex-shrink:0;margin-top:7px;border-radius:4px;background:var(--green)}
+.osp-num{display:flex;align-items:baseline;gap:12px;margin:8px 0 6px}
+.osp-num b{font-size:52px;line-height:1;color:var(--green);font-weight:700}
+.osp-num span{color:rgba(255,255,255,.78);font-size:15px}
+.wx-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.osp-txt .btn.ghost{color:#fff;border-color:rgba(255,255,255,.25)}
+.osp-txt .btn.ghost:hover{border-color:#fff}
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:600;background:rgba(3,3,20,.92);backdrop-filter:blur(8px);display:grid;place-items:center;padding:60px 70px;animation:lbIn .25s}
+.lb[hidden]{display:none}
+@keyframes lbIn{from{opacity:0}}
+.lb-fig{margin:0;max-width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.lb-fig img{max-width:100%;max-height:calc(100vh - 170px);border-radius:14px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);object-fit:contain;touch-action:pan-y}
+.lb-fig figcaption{color:#C9CCEE;font-size:14px}
+.lb-x{position:absolute;top:18px;inset-inline-end:18px;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;font-size:28px;line-height:1}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:30px;line-height:1}
+.lb-x:hover,.lb-nav:hover{background:rgba(87,194,127,.9);color:#0A0A6B}
+.lb-prev{inset-inline-start:16px}.lb-next{inset-inline-end:16px}
+.lb-dots{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:7px}
+.lb-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);transition:.2s}
+.lb-dots i.on{background:#57C27F;width:22px;border-radius:4px}
+@media(max-width:600px){.lb{padding:60px 10px}.lb-nav{top:auto;bottom:14px;transform:none;width:44px;height:44px}.lb-prev{inset-inline-start:16px}.lb-next{inset-inline-end:16px}.lb-dots{bottom:30px}}
+.osp2{grid-template-columns:1.15fr 1fr}@media(max-width:900px){.osp2{grid-template-columns:1fr}}
+.osp-art{min-height:0}.osp-art img{object-fit:cover;object-position:0 50%}
+.ds-shot{object-position:0 50%}.dstock::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 50%,#0A2347 70%);z-index:1}
+@media(max-width:900px){.osp-art{aspect-ratio:3/2}}
+@media(hover:none){.zoom-hint{opacity:1;transform:none}}
+.lb-nav[hidden]{display:none}
+.bustan .bg{object-position:50% 62%}.b-count{direction:inherit}
+.work-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:16px;padding:22px 26px;border:1px solid var(--line);border-radius:22px;background:var(--surface)}
+.work-cta p{font-size:18px;font-weight:600;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.wx img,.mk-browser2,.ds-shot{transition:none}}
 </style>
 </head>
 <body>
@@ -1014,35 +1118,53 @@ main{padding-top:0}
 <!-- 8. WORK + PRODUCTS -->
 <section id="work">
   <div class="wrap">
-    <div class="sec-head"><div><p class="eyebrow rv">أعمالنا ومنتجاتنا</p><h2 class="rv d1">أعمال تتحدث عنا</h2><p class="sub rv d2">مشاريع صممناها وبنيناها لعملائنا، ومنتجات نشغّلها بأنفسنا.</p></div></div>
-    <div class="works">
-      <div class="osp-card rv">
-        <div class="txt">
+    <div class="sec-head"><div><p class="eyebrow rv">أعمالنا ومنتجاتنا</p><h2 class="rv d1">أعمال تتحدث عنا</h2><p class="sub rv d2">موقع صممناه لعميلنا، ومنتجات بنيناها بأنفسنا.</p></div><a class="btn ghost rv d2" href="/products/">تصفّح المنتجات ←</a></div>
+    <div class="works2">
+      <article class="wx osp2 rv">
+        <div class="osp-art"><img src="/assets/work/osp-banner.webp" alt="OSP: جمعيتك على واتساب" width="1200" height="800" loading="lazy" decoding="async"></div>
+        <div class="osp-txt">
           <div class="tags"><span>منتج iDX</span><span>عقار وجمعيات ملاك</span></div>
           <h3>OSP: إدارة جمعيات الملاك عبر واتساب</h3>
-          <p>منتج جاهز بنيناه بالأدوات نفسها التي نبني بها أنظمة عملائنا، ويعمل يومياً في مجمع سكني بالرياض.</p>
+          <p>يرسل الساكن طلب الصيانة عبر واتساب ويتابع حالته، ويطّلع المدير على البلاغات والرسوم في مكان واحد.</p>
           <ul><li>بلاغات الصيانة برقم مرجعي تصل إلى المشرف خلال ثوانٍ</li><li>الرسوم والفواتير والتذكير في المحادثة نفسها</li><li>تقارير للإدارة دون جداول يدوية</li></ul>
-          <a class="btn" href="/osp/">تعرّف على OSP</a>
+          <div class="wx-actions"><a class="btn green" href="/osp/">تعرّف على OSP</a><a class="btn ghost" href="/tools/fees/">حاسبة الرسوم</a></div>
         </div>
-        <div class="num"><div><b><span class="cnt" data-to="1000">0</span><span style="font-size:.5em">+</span></b><small>مستخدم</small></div></div>
-      </div>
-      <a class="wk wide spot tilt rv" href="https://dramc.com.sa" target="_blank" rel="noopener">
-        <div class="vis"><div class="mk-browser z"><div class="mk-bar"><i></i><i></i><i></i><span>dramc.com.sa</span></div><div class="mk-site"><div class="l"><i class="h"></i><i class="h2"></i><i style="width:92%"></i><i style="width:80%"></i><i style="width:70%"></i><span class="b"></span></div><div class="r"></div></div></div></div>
-        <div class="meta"><div class="tags"><span>موقع إلكتروني</span><span>صحة</span></div><h3>مجمع الدكتور أحمد الخواجة الطبي</h3><p>موقع متكامل لمجمع طبي متعدد التخصصات: التخصصات، الأطباء، الحجز، والتوظيف، بهوية المجمع.</p><span class="go">زيارة الموقع ←</span></div>
-      </a>
-      <a class="wk narrow spot tilt rv d1" href="/dental-stock/">
-        <div class="vis"><div class="mk-phone z"><div class="scr"><b></b><i></i><i class="lo"></i><i></i><i></i><i class="lo"></i></div></div></div>
-        <div class="meta"><div class="tags"><span>تطبيق iOS</span><span>منتج iDX</span></div><h3>Dental Stock</h3><p>إدارة مخزون عيادات الأسنان: الصرف بالكاميرا، وحالات المعمل، وتنبيهات النقص، على iPhone وiPad وMac.</p><span class="go">تعرّف على التطبيق ←</span></div>
-      </a>
-      <div class="wk narrow spot tilt rv">
-        <div class="vis"><div class="mk-flow z"><div class="nd">إعلان</div><div class="ln"></div><div class="nd v">أتمتة</div><div class="ln"></div><div class="nd">جدول</div></div></div>
-        <div class="meta"><div class="tags"><span>أتمتة</span><span>تسويق</span></div><h3>تتبّع العملاء واسترجاع المرضى</h3><p>صفحات هبوط للإعلانات تسجّل كل عميل تلقائياً، وقوائم اتصال ترجّع المرضى لإكمال علاجهم.</p></div>
-      </div>
-      <div class="wk wide spot tilt rv d1">
-        <div class="vis"><div class="mk-ai z"><div></div><div></div><div></div><div></div><div></div><div></div><div class="play"><span></span></div></div></div>
-        <div class="meta"><div class="tags"><span>ذكاء اصطناعي</span><span>تطبيق Mac</span></div><h3>ANAS Studio</h3><p>تطبيق Mac يولّد الفيديو بنماذج الذكاء الاصطناعي على سيرفرات GPU سحابية، لإنتاج الإعلانات والمحتوى بسرعة.</p></div>
-      </div>
+      </article>
+      <article class="wx wide spot rv">
+        <button class="wx-vis dramc" type="button" data-gal="dramc" aria-label="عرض الصور: مجمع الدكتور أحمد الخواجه الطبي">
+          <span class="mk-browser2"><span class="mk-bar" style="display:flex"><i></i><i></i><i></i><span>dramc.com.sa</span></span><span class="shot" style="display:block"><img src="/assets/work/dramc-home.webp" alt="الصفحة الرئيسية لموقع مجمع الدكتور أحمد الخواجه الطبي" width="1348" height="926" loading="lazy" decoding="async"></span></span>
+          <span class="zoom-hint">⤢ تكبير</span>
+        </button>
+        <div class="meta"><div class="tags"><span>مشروع لعميل</span><span>موقع إلكتروني</span><span>صحة</span></div><h3>مجمع الدكتور أحمد الخواجه الطبي</h3><p>موقع واحد يجمع الأقسام والأطباء وحجز المواعيد والتوظيف، بهوية المجمع.</p>
+          <div class="wx-links"><a href="https://dramc.com.sa/" target="_blank" rel="noopener">زيارة الموقع ↗</a><button type="button" data-gal="dramc">عرض الصور</button></div></div>
+      </article>
+      <article class="wx narrow spot rv d1">
+        <button class="wx-vis dstock" type="button" data-gal="dstock" aria-label="عرض الشاشات: Dental Stock">
+          <img class="ds-shot" src="/assets/work/dental-overview.webp" alt="شاشات تطبيق Dental Stock" width="1440" height="810" loading="lazy" decoding="async"><img class="ds-icon" src="/assets/work/dental-icon.webp" alt="" width="256" height="256" loading="lazy" decoding="async">
+          <span class="zoom-hint">⤢ تكبير</span>
+        </button>
+        <div class="meta"><div class="tags"><span>منتج iDX</span><span>iPhone وiPad وMac</span><span>عيادات الأسنان</span></div><h3>Dental Stock</h3><p>تطبيق لإدارة مخزون عيادات الأسنان: صرف المواد بالكاميرا، وتنبيهات النقص، ومتابعة حالات المعمل.</p>
+          <div class="wx-links"><a href="/dental-stock/">تعرّف على التطبيق ←</a><button type="button" data-gal="dstock">عرض الشاشات</button></div></div>
+      </article>
+      <article class="wx narrow spot rv">
+        <button class="wx-vis noor" type="button" data-gal="noor" aria-label="عرض الشاشات: نور الختمة">
+          <span class="stars" aria-hidden="true"></span>
+          <span class="ph p1"><img src="/assets/work/noor-community.webp" alt="" width="720" height="1561" loading="lazy" decoding="async"></span><span class="ph p2"><img src="/assets/work/noor-wird.webp" alt="شاشات تطبيق نور الختمة" width="720" height="1561" loading="lazy" decoding="async"></span>
+          <span class="zoom-hint">⤢ تكبير</span>
+        </button>
+        <div class="meta"><div class="tags"><span>منتج iDX</span><span>تطبيق</span><span>تلاوة القرآن</span></div><h3>نور الختمة</h3><p>مع كل جزء تقرؤه تضيء نجمة في السماء. تابع وردك اليومي، وشارك في ختمات المجتمع.</p>
+          <div class="wx-links"><button type="button" data-gal="noor">عرض الشاشات</button></div></div>
+      </article>
+      <article class="wx wide spot rv d1">
+        <div class="wx-vis bustan" id="bustan" role="button" tabindex="0" aria-label="جرّب عدّاد بستان الذكر: اضغط للتسبيح">
+          <img class="bg night" src="/assets/work/bustan-dawn.webp" alt="" width="720" height="1560" loading="lazy" decoding="async"><img class="bg day" src="/assets/work/bustan-river.webp" alt="" width="720" height="1560" loading="lazy" decoding="async"><img id="palm" class="palm" src="/assets/work/bustan-palm.webp" alt="" width="490" height="980" loading="lazy" decoding="async">
+          <div class="b-count"><span class="b-word">سبحان الله</span><b id="bcount" aria-live="polite">0</b><small>من ٣٣ · اضغط على المشهد</small><i class="b-bar"><em id="bbar"></em></i></div>
+          <div class="b-done">اكتملت ٣٣ تسبيحة ✓</div>
+        </div>
+        <div class="meta"><div class="tags"><span>منتج iDX</span><span>تطبيق</span><span>أذكار يومية</span></div><h3>بستان الذكر</h3><p>يبدأ المشهد بوادٍ عند الفجر، ثم تنمو النخلة مع كل تسبيحة حتى يجري الماء. جرّب العدّاد في الصورة.</p></div>
+      </article>
     </div>
+    <div class="work-cta rv"><p>هل تريد مشروعاً مشابهاً لمنشأتك؟</p><a class="btn js-wa" href="#" data-msg="السلام عليكم، اطلعت على أعمالكم وأرغب في مشروع مشابه لمنشأتي">حدّثنا عبر واتساب</a></div>
   </div>
 </section>
 
@@ -1324,6 +1446,48 @@ main{padding-top:0}
   });
 })();
 
+</script>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="معرض الصور" hidden>
+  <button class="lb-x" type="button" aria-label="إغلاق">×</button>
+  <button class="lb-nav lb-prev" type="button" aria-label="السابقة">›</button>
+  <figure class="lb-fig"><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <button class="lb-nav lb-next" type="button" aria-label="التالية">‹</button>
+  <div class="lb-dots" id="lbDots"></div>
+</div>
+<script>
+/* work galleries */
+(function(){
+  var G={"dramc": [["/assets/work/dramc-home.webp", "مجمع الدكتور أحمد الخواجه الطبي · الصفحة الرئيسية"], ["/assets/work/dramc-services.webp", "مجمع الدكتور أحمد الخواجه الطبي · الخدمات العلاجية والجراحية"]], "dstock": [["/assets/work/dental-overview.webp", "Dental Stock · نظرة عامة على المخزون"], ["/assets/work/dental-camera.webp", "Dental Stock · صرف المواد بالكاميرا"], ["/assets/work/dental-team.webp", "Dental Stock · مخزون واحد للفريق كله"]], "noor": [["/assets/work/noor-wird.webp", "نور الختمة · وردي اليوم"], ["/assets/work/noor-community.webp", "نور الختمة · ختمات المجتمع"], ["/assets/work/noor-hizb.webp", "نور الختمة · قراءة حزب مع المجتمع"]]};
+  var rtl=document.documentElement.dir==='rtl',lb=document.getElementById('lb'),im=document.getElementById('lbImg'),cap=document.getElementById('lbCap'),dots=document.getElementById('lbDots'),cur=null,ix=0,last=null,sx=null;
+  var x=lb.querySelector('.lb-x'),pv=lb.querySelector('.lb-prev'),nx=lb.querySelector('.lb-next');
+  function render(){var it=G[cur][ix];im.src=it[0];im.alt=it[1];cap.textContent=it[1]+'  ·  '+(ix+1)+' / '+G[cur].length;dots.innerHTML=G[cur].map(function(_,k){return '<i class="'+(k===ix?'on':'')+'"></i>'}).join('')}
+  function open(g){cur=g;ix=0;last=document.activeElement;lb.hidden=false;document.body.style.overflow='hidden';render();x.focus()}
+  function close(){lb.hidden=true;document.body.style.overflow='';if(last)last.focus()}
+  function go(d){ix=(ix+d+G[cur].length)%G[cur].length;render()}
+  document.querySelectorAll('[data-gal]').forEach(function(b){b.addEventListener('click',function(){open(b.dataset.gal)})});
+  x.addEventListener('click',close);nx.addEventListener('click',function(){go(1)});pv.addEventListener('click',function(){go(-1)});
+  lb.addEventListener('click',function(e){if(e.target===lb)close()});
+  addEventListener('keydown',function(e){if(lb.hidden)return;if(e.key==='Escape')close();
+    if(e.key==='ArrowLeft')go(rtl?1:-1);if(e.key==='ArrowRight')go(rtl?-1:1);
+    if(e.key==='Tab'){var f=[x,pv,nx],n=f.indexOf(document.activeElement);e.preventDefault();f[(n+(e.shiftKey?-1:1)+3)%3].focus()}});
+  im.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
+  im.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40)go((dx<0?1:-1)*(rtl?-1:1))});
+  /* bustan counter */
+  var bu=document.getElementById('bustan'),palm=document.getElementById('palm'),cnt=document.getElementById('bcount'),bar=document.getElementById('bbar'),box=bu.querySelector('.b-count'),n=0,AR='٠١٢٣٤٥٦٧٨٩';
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function ar(x){return document.documentElement.lang!=='ar'?String(x): String(x).replace(/\d/g,function(d){return AR[d]})}
+  function tap(e){
+    if(n>=33){n=0;bu.classList.remove('done')}else n++;
+    cnt.textContent=ar(n);bar.style.width=(n/33*100)+'%';palm.style.setProperty('--g',(.5+.5*n/33).toFixed(3));
+    box.classList.remove('bump');void box.offsetWidth;box.classList.add('bump');
+    if(n===33)bu.classList.add('done');
+    if(!reduce&&e&&e.clientX!==undefined){var r=bu.getBoundingClientRect(),rp=document.createElement('span');rp.className='ripple';rp.style.left=(e.clientX-r.left)+'px';rp.style.top=(e.clientY-r.top)+'px';bu.appendChild(rp);setTimeout(function(){rp.remove()},700)}
+    if(navigator.vibrate)try{navigator.vibrate(8)}catch(x){}
+  }
+  bu.addEventListener('click',tap);
+  bu.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}});
+  cnt.textContent=ar(0);
+})();
 </script>
 </body>
 </html>
