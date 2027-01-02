@@ -59,6 +59,11 @@ h2{margin:0 0 10px;color:var(--navy);font-size:16px}
 .otp{direction:ltr;max-width:220px;text-align:center;font:700 32px Plex,monospace;letter-spacing:12px;border:2px solid var(--line);border-radius:14px;padding:10px;margin:6px auto 12px;display:block;color:var(--navy)}
 .note{background:#f6f7fc;border-radius:12px;padding:10px 12px;font-size:13px;color:var(--muted);margin-top:16px;text-align:right}
 .alt-l{margin-top:14px;font-size:13px}
+.login .btn{width:100%}.login .big{min-height:56px;font-size:17px;margin-top:14px}.login .alt2{margin-top:10px}
+.stp{font-size:12.5px;font-weight:600;color:var(--btn);margin-bottom:4px}
+.qr{width:196px;height:196px;margin:14px auto 8px;display:block;border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff}
+.how{list-style:none;margin:14px 0 0;padding:0;text-align:start;display:grid;gap:8px;font-size:14px}.how li{display:flex;gap:10px;align-items:flex-start}
+.how b{flex:none;width:24px;height:24px;border-radius:50%;background:#eef1fb;color:var(--navy);display:grid;place-items:center;font-size:13px}
 .lg-foot{color:rgba(255,255,255,.6);font-size:12px;margin-top:16px}
 /* shell */
 .shell{display:none}
@@ -242,6 +247,8 @@ main{padding-bottom:96px;min-width:0}
   var LEADS_API = "https://hscwuuqkizupczcvcacv.supabase.co/functions/v1/leads";
   var PAY_API = "https://hscwuuqkizupczcvcacv.supabase.co/functions/v1/feepay";
   var BOT = "966565020464";
+  var AUTH_API = "https://hscwuuqkizupczcvcacv.supabase.co/functions/v1/dashauth";
+  var PK = "osp_pk", PKS = "osp_pk_later";
   var TK = "osp_dash_token", LK = "osp_dash_login", CK = "osp_dash_cache";
   var $ = function (id) { return document.getElementById(id); };
   var app = $("app"), loginBox = $("login");
@@ -304,26 +311,96 @@ main{padding-bottom:96px;min-width:0}
       el("div", { class: "lg-foot", text: "OSP خدمات اتحاد الملاك · من iDX" })
     ]));
   }
-  function loginScreen(msg) {
+  function authApi(action, extra) { return api(action, extra, { url: AUTH_API }); }
+  // ---- بصمة الجهاز (Passkey) ----
+  var PKOK = false, MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  var pkReady = window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable ? PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function (v) { PKOK = !!v; return PKOK; }, function () { return false; }) : Promise.resolve(false);
+  function b2u(b) { var s = ""; new Uint8Array(b).forEach(function (x) { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function u2b(t) { t = t.replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "="; return Uint8Array.from(atob(t), function (c) { return c.charCodeAt(0); }); }
+  function devName() {
+    var u = navigator.userAgent;
+    var os = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) || (MOBILE && /Macintosh/.test(u)) ? "iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "جهاز";
+    var br = /Edg/.test(u) ? "Edge" : /SamsungBrowser/.test(u) ? "Samsung" : /CriOS|Chrome/.test(u) ? "Chrome" : /FxiOS|Firefox/.test(u) ? "Firefox" : /Safari/.test(u) ? "Safari" : "";
+    return os + (br ? " · " + br : "");
+  }
+  function pkErr(e) {
+    if (e && e.name === "NotAllowedError") return "انلغت العملية أو انتهى وقتها. جرّب مرة ثانية.";
+    if (e && e.name === "InvalidStateError") return "البصمة مفعّلة من قبل على هذا الجهاز.";
+    return e && e.name && /Error$/.test(e.name) && e.name !== "Error" ? "ما قدر جهازك يكمل العملية. ادخل بالواتساب." : e.message;
+  }
+  function pkLogin(ev) {
+    var b = ev.currentTarget; if (b.disabled) return; b.disabled = true; clear($("lgm"));
+    authApi("login_options").then(function (r) {
+      var o = r.options;
+      return navigator.credentials.get({ publicKey: { challenge: u2b(o.challenge), rpId: o.rpId, timeout: o.timeout, userVerification: "required", allowCredentials: [] } }).then(function (c) {
+        var x = c.response;
+        return authApi("login_verify", { id: r.id, response: { id: c.id, rawId: b2u(c.rawId), type: c.type, clientExtensionResults: c.getClientExtensionResults(), authenticatorAttachment: c.authenticatorAttachment || undefined, response: { clientDataJSON: b2u(x.clientDataJSON), authenticatorData: b2u(x.authenticatorData), signature: b2u(x.signature), userHandle: x.userHandle ? b2u(x.userHandle) : undefined } } }).then(function (t) { store(PK, { id: c.id }); return t; });
+      });
+    }).then(function (t) { store(LK, null); L = null; setToken(t.token, t.expires_at); boot(); }).catch(function (e) {
+      b.disabled = false;
+      if (e.data && e.data.unknown) { store(PK, null); loginScreen(); }
+      showErr("lgm", pkErr(e));
+    });
+  }
+  function pkAdd() {
+    return authApi("reg_options").then(function (r) {
+      var o = r.options;
+      return navigator.credentials.create({ publicKey: Object.assign({}, o, { challenge: u2b(o.challenge), user: Object.assign({}, o.user, { id: u2b(o.user.id) }), excludeCredentials: (o.excludeCredentials || []).map(function (c) { return Object.assign({}, c, { id: u2b(c.id) }); }) }) }).then(function (c) {
+        var x = c.response;
+        return authApi("reg_verify", { id: r.id, label: devName(), response: { id: c.id, rawId: b2u(c.rawId), type: c.type, clientExtensionResults: c.getClientExtensionResults(), authenticatorAttachment: c.authenticatorAttachment || undefined, response: { clientDataJSON: b2u(x.clientDataJSON), attestationObject: b2u(x.attestationObject), transports: x.getTransports ? x.getTransports() : undefined } } });
+      });
+    }).then(function (r) { store(PK, { id: r.cred }); return r; });
+  }
+  // بعد الدخول بالواتساب: نعرض تفعيل البصمة مرة، و«مو الحين» تسكتها أسبوع
+  function pkOffer() {
+    pkReady.then(function (ok) {
+      if (!ok || load(PK) || (load(PKS) || 0) > Date.now() || !TOKEN) return;
+      var er = el("div", { role: "alert" });
+      var go = el("button", { class: "btn", type: "button", text: "👆 فعّل البصمة", on: { click: function () {
+        go.disabled = true; clear(er);
+        pkAdd().then(function () { closeSheet(); toast("✅ تفعّلت. المرة الجاية ادخل ببصمتك."); }).catch(function (e) { go.disabled = false; if (e && e.name === "InvalidStateError") { store(PK, { id: null }); closeSheet(); return toast(pkErr(e)); } er.appendChild(el("div", { class: "err", text: pkErr(e) })); });
+      } } });
+      sheet("ادخل المرة الجاية بلمسة", [el("p", { class: "muted", style: "margin:0", text: "فعّل بصمة أو وجه هذا الجهاز، وما تحتاج الواتساب كل يوم. بصمتك تبقى في جهازك وما توصلنا. لا تفعّلها على جهاز مشترك." }), er,
+        el("div", { class: "row" }, [el("button", { class: "btn ghost", type: "button", text: "مو الحين", on: { click: function () { store(PKS, Date.now() + 7 * 864e5); closeSheet(); } } }), go])]);
+    });
+  }
+  // ---- زر «افتح اللوحة» من الواتساب: الرمز في الرابط يُستخدم مرة واحدة ----
+  function linkKey() { var m = /^#in=([0-9a-f]{64})$/.exec(location.hash); return m && m[1]; }
+  function linkLogin(k) {
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    stopTimers(); showLogin();
+    lgCard([el("h1", { text: "ندخّلك للوحة…" }), el("div", { class: "waiting" }, [el("span", { class: "spin" }), "لحظة…"])]);
+    authApi("link", { k: k }).then(function (r) { store(LK, null); L = null; setToken(r.token, r.expires_at); boot(); pkOffer(); }).catch(function (e) { store(LK, null); L = null; loginScreen(null, e.message); });
+  }
+  window.addEventListener("hashchange", function () { var k = linkKey(); if (k) linkLogin(k); });
+
+  function loginScreen(msg, err) {
     stopTimers(); showLogin();
     var saved = load(LK);
     if (saved && new Date(saved.expires_at) > new Date()) { L = saved; return saved.step === "confirm" ? confirmStep() : sendStep(); }
+    var mine = !!load(PK) && !!window.PublicKeyCredential;
+    var pk = function (cls, t) { return el("button", { class: cls, type: "button", text: t, on: { click: pkLogin } }); };
+    var wa = function (cls) { return el("button", { class: cls, type: "button", text: "📲 ادخل بالواتساب", on: { click: start } }); };
+    var extra = el("div");
     lgCard([
-      el("h1", { text: "دخول OSP" }),
-      el("p", { class: "muted", text: "ادخل برقم جوالك المسجّل. النظام يعرف صلاحيتك تلقائياً." }),
+      el("h1", { text: "لوحة تحكم OSP" }),
+      el("p", { class: "muted", style: "margin:4px 0 0", text: mine ? "ادخل ببصمة أو وجه جهازك." : "ادخل برسالة واتساب من جوالك المسجّل." }),
       msg ? el("div", { class: "okm", text: msg }) : null,
-      el("button", { class: "btn", type: "button", style: "width:100%;margin-top:10px", text: "🔐 تسجيل الدخول", on: { click: start } }),
-      el("div", { id: "lgm", role: "alert" }),
-      el("div", { class: "note" }, ["خطوتين: ترسل رمزاً للبوت من واتساب جوالك، ثم تكتب رمز التأكيد اللي يرجع لك. الجلسة صالحة يوماً واحداً."]),
+      mine ? pk("btn big", "👆 ادخل بالبصمة") : wa("btn big"),
+      mine ? wa("btn ghost alt2") : extra,
+      el("div", { id: "lgm", role: "alert" }, [err ? el("div", { class: "err", text: err }) : null]),
       el("p", { class: "alt-l" }, ["مزوّد خدمة؟ ", el("a", { href: "/osp/vendor/", text: "ادخل من بوابة المزوّدين" })])
     ]);
+    if (!mine) pkReady.then(function (ok) { if (ok) extra.appendChild(pk("btn ghost alt2", "👆 فعّلت البصمة من قبل؟ ادخل بها")); });
   }
   function showErr(id, msg) { var m = $(id); if (m) { clear(m); m.appendChild(el("div", { class: "err", text: msg })); } }
+  function waLink() { return "https://wa.me/" + BOT + "?text=" + encodeURIComponent("دخول " + L.code); }
   function start(ev) {
-    var b = ev && ev.target; if (b && b.disabled) return; if (b) b.disabled = true;
+    var b = ev && ev.currentTarget; if (b && b.disabled) return; if (b) b.disabled = true;
     api("start").then(function (s) {
       L = { sid: s.sid, nonce: s.nonce, code: s.code, expires_at: s.expires_at, step: "send" };
       store(LK, L); sendStep();
+      if (MOBILE) location.href = waLink();
     }).catch(function (e) { if (b) b.disabled = false; showErr("lgm", e.message); });
   }
   function restart() { store(LK, null); L = null; loginScreen(); }
@@ -335,24 +412,41 @@ main{padding-bottom:96px;min-width:0}
     }
     t(); clearInterval(tickT); tickT = setInterval(t, 1000);
   }
-  function expired() {
+  function expired(used) {
     stopTimers(); store(LK, null);
-    lgCard([el("h1", { text: "انتهت صلاحية الرمز" }), el("p", { class: "muted", text: "ولا يهمك، خذ رمزاً جديداً." }),
-      el("button", { class: "btn", type: "button", style: "width:100%", text: "رمز جديد", on: { click: function (e) { L = null; start(e); } } }), el("div", { id: "lgm" })]);
+    if (used && load(TK)) return boot();
+    lgCard([el("h1", { text: used ? "تم الدخول من الرابط" : "انتهى وقت الرمز" }), el("p", { class: "muted", text: used ? "اللوحة مفتوحة في الصفحة الثانية. تبي تدخل من هنا أيضاً؟" : "الرمز صالح 5 دقائق. خذ رمزاً جديداً وكمّل." }),
+      el("button", { class: "btn big", type: "button", text: used ? "ادخل من هنا" : "رمز جديد", on: { click: function (e) { L = null; start(e); } } }), el("div", { id: "lgm", role: "alert" }), el("p", { class: "alt-l" }, [el("a", { href: "#", text: "رجوع لصفحة الدخول", on: { click: function (e) { e.preventDefault(); restart(); } } })])]);
   }
+  function how(items) { return el("ol", { class: "how" }, items.map(function (t, i) { return el("li", {}, [el("b", { text: String(i + 1) }), el("span", { text: t })]); })); }
+  function drawQr(cv, text) {
+    function paint() {
+      var q = window.qrcode(0, "M"); q.addData(text); q.make();
+      var n = q.getModuleCount(), k = Math.max(1, Math.floor(352 / n)), g = cv.getContext("2d"); cv.width = cv.height = n * k;
+      g.fillStyle = "#fff"; g.fillRect(0, 0, n * k, n * k); g.fillStyle = "#0A0A6B";
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(c * k, r * k, k, k);
+    }
+    if (window.qrcode) return paint();
+    var t = el("script", { src: "/osp/app/qr.js" }); t.onload = paint; t.onerror = function () { cv.hidden = true; }; document.head.appendChild(t);
+  }
+  function backLink() { return el("p", { class: "alt-l" }, [el("a", { href: "#", text: "ابدأ من جديد", on: { click: function (e) { e.preventDefault(); restart(); } } })]); }
   function sendStep() {
     stopTimers();
-    var msg = "دخول " + L.code, tm = el("div", { class: "timer" });
-    lgCard([
-      el("div", { class: "steps" }, [el("i", { class: "on" }), el("i")]),
-      el("h1", { text: "أرسل الرمز للبوت" }),
-      el("p", { class: "muted", text: "من واتساب جوالك المسجّل:" }),
-      el("div", { class: "code", text: L.code }),
-      el("a", { class: "btn wa", href: "https://wa.me/" + BOT + "?text=" + encodeURIComponent(msg) }, ["📲 أرسل من واتساب"]),
-      el("p", { class: "muted", style: "margin-top:10px" }, ["أو أرسل «" + msg + "» للرقم ", el("span", { dir: "ltr", text: "+966 56 502 0464" })]),
-      tm, el("div", { class: "waiting" }, [el("span", { class: "spin" }), "بانتظار رسالتك…"]),
-      el("p", { class: "alt-l" }, [el("a", { href: "#", text: "رمز جديد", on: { click: function (e) { e.preventDefault(); store(LK, null); L = null; start(); } } })])
+    var tm = el("div", { class: "timer" }), cv = el("canvas", { class: "qr", role: "img", "aria-label": "باركود يفتح الواتساب برسالة الدخول" });
+    var manual = el("p", { class: "muted", style: "margin-top:12px" }, ["ما فتح؟ أرسل «دخول " + L.code + "» للرقم ", el("span", { dir: "ltr", text: "+966 56 502 0464" })]);
+    lgCard(MOBILE ? [
+      el("div", { class: "stp", text: "الخطوة 1 من 2" }), el("h1", { text: "أرسل الرسالة الجاهزة" }),
+      el("a", { class: "btn wa big", href: waLink(), text: "📲 افتح الواتساب" }),
+      how(["اضغط إرسال في الواتساب، الرسالة مكتوبة جاهزة.", "يرد عليك البوت. اضغط «🔐 افتح اللوحة» وتدخل مباشرة."]),
+      manual, tm, backLink()
+    ] : [
+      el("div", { class: "stp", text: "الخطوة 1 من 2" }), el("h1", { text: "صوّر الباركود بجوالك" }), cv,
+      el("p", { class: "muted", style: "margin:0", text: "افتح كاميرا الجوال، صوّر الباركود، واضغط إرسال في الواتساب." }),
+      el("div", { class: "waiting" }, [el("span", { class: "spin" }), "بانتظار رسالتك…"]),
+      el("a", { class: "btn ghost alt2", href: waLink(), target: "_blank", rel: "noopener", text: "الواتساب مفتوح على هذا الكمبيوتر" }),
+      manual, tm, backLink()
     ]);
+    if (!MOBILE) drawQr(cv, waLink());
     countdown(tm); poll();
   }
   function poll() {
@@ -360,7 +454,7 @@ main{padding-bottom:96px;min-width:0}
     if (!L || document.hidden) return;
     api("status", { sid: L.sid, nonce: L.nonce }).then(function (s) {
       if (s.status === "confirm") { L.step = "confirm"; store(LK, L); return confirmStep(); }
-      if (s.status === "expired" || s.status === "used") return expired();
+      if (s.status === "expired" || s.status === "used") return expired(s.status === "used");
       pollT = setTimeout(poll, 2000);
     }).catch(function () { pollT = setTimeout(poll, 4000); });
   }
@@ -378,7 +472,7 @@ main{padding-bottom:96px;min-width:0}
       if (v.length !== 4) return showErr("cfm", "رمز التأكيد 4 أرقام");
       busy = true; btn.disabled = true;
       api("confirm", { sid: L.sid, nonce: L.nonce, code: v }).then(function (r) {
-        store(LK, null); L = null; setToken(r.token, r.expires_at); boot();
+        store(LK, null); L = null; setToken(r.token, r.expires_at); boot(); pkOffer();
       }).catch(function (e) {
         busy = false; btn.disabled = false; inp.value = ""; inp.focus();
         if (e.data && e.data.restart) { store(LK, null); return expired(); }
@@ -389,17 +483,24 @@ main{padding-bottom:96px;min-width:0}
     inp.addEventListener("input", function () { if (digits(inp.value).replace(/\D/g, "").length === 4) go(); });
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go(); } });
     lgCard([
-      el("div", { class: "steps" }, [el("i", { class: "on" }), el("i", { class: "on" })]),
-      el("h1", { text: "اكتب رمز التأكيد" }),
-      el("p", { class: "muted", text: "وصلك على الواتساب من بوت OSP (4 أرقام)." }),
+      el("div", { class: "stp", text: "الخطوة 2 من 2" }),
+      el("h1", { text: MOBILE ? "اضغط «افتح اللوحة» في الواتساب" : "اكتب الرمز اللي وصلك" }),
+      el("p", { class: "muted", text: MOBILE ? "البوت رد عليك بزر الدخول. أو اكتب هنا الرمز من نفس الرسالة (4 أرقام)." : "4 أرقام في رد البوت على الواتساب." }),
       inp, btn, el("div", { id: "cfm", role: "alert" }), tm,
       el("p", { class: "alt-l" }, [el("a", { href: "#", text: "ابدأ من جديد", on: { click: function (e) { e.preventDefault(); restart(); } } })])
     ]);
-    countdown(tm); setTimeout(function () { inp.focus(); }, 60);
+    countdown(tm); if (!MOBILE) setTimeout(function () { inp.focus(); }, 60);
+    if (MOBILE) pollUsed();
+  }
+  // الجوال: لو دخل من زر الواتساب في صفحة ثانية، هذه الصفحة تدخل معها
+  function pollUsed() {
+    clearTimeout(pollT); if (!L || L.step !== "confirm" || TOKEN) return;
+    if (load(TK)) return boot();
+    pollT = setTimeout(pollUsed, 1500);
   }
   function sessionEnded() {
     setToken(null); clearTimeout(warnT); $("banner").textContent = "";
-    loginScreen("انتهت جلستك. ادخل من جديد وبترجع لنفس الصفحة.");
+    loginScreen("انتهت جلستك اليومية. ادخل من جديد وبترجع لنفس الصفحة.");
   }
 
   // ===================== البيانات + الكاش =====================
@@ -421,7 +522,7 @@ main{padding-bottom:96px;min-width:0}
 
   // ===================== الهيكل =====================
   var TABS = [["home", "🏠", "الرئيسية"], ["decide", "✅", "قراراتك"], ["maint", "🛠️", "الصيانة"], ["fees", "💰", "الرسوم"], ["more", "☰", "المزيد"]];
-  var MORE = [["leads", "🎯", "عملاء الحاسبة", "مين استخدم حاسبة الرسوم ووين وصلت متابعته"], ["custody", "💼", "العهدة", "رصيد المشرف وحركاته"], ["services", "⚙️", "الخدمات والأسعار", "تشغيل وإيقاف وتعديل الأسعار"], ["issues", "📝", "الخيارات الجاهزة", "خيارات المشاكل اللي تظهر في البلاغات"], ["audit", "📜", "سجل التعديلات", "مين سوّى وش ومتى"], ["roadmap", "🗺️", "خارطة الطريق", "الأفكار المؤجلة ومتى نرجع لها"]];
+  var MORE = [["leads", "🎯", "عملاء الحاسبة", "مين استخدم حاسبة الرسوم ووين وصلت متابعته"], ["custody", "💼", "العهدة", "رصيد المشرف وحركاته"], ["services", "⚙️", "الخدمات والأسعار", "تشغيل وإيقاف وتعديل الأسعار"], ["issues", "📝", "الخيارات الجاهزة", "خيارات المشاكل اللي تظهر في البلاغات"], ["devices", "🔑", "أجهزة الدخول", "الأجهزة اللي تدخل بالبصمة"], ["audit", "📜", "سجل التعديلات", "مين سوّى وش ومتى"], ["roadmap", "🗺️", "خارطة الطريق", "الأفكار المؤجلة ومتى نرجع لها"]];
   var ALL = TABS.map(function (t) { return t[0]; }).concat(MORE.map(function (t) { return t[0]; }));
   var TAB = null, built = false;
   function buildNav() {
@@ -443,7 +544,7 @@ main{padding-bottom:96px;min-width:0}
     [].forEach.call(document.querySelectorAll("#tabbar button"), function (b) { b.classList.toggle("on", b.getAttribute("data-t") === top); });
     [].forEach.call(document.querySelectorAll("#side button"), function (b) { b.classList.toggle("on", b.getAttribute("data-t") === t); });
     window.scrollTo(0, 0);
-    ({ home: home, decide: decide, maint: maint, fees: fees, more: more, custody: custody, leads: leads, services: services, issues: issues, audit: audit, roadmap: roadmap })[t]();
+    ({ home: home, decide: decide, maint: maint, fees: fees, more: more, custody: custody, leads: leads, services: services, issues: issues, audit: audit, roadmap: roadmap, devices: devices })[t]();
   }
   function setBadge(n) {
     [].forEach.call(document.querySelectorAll('[data-t="decide"]'), function (b) {
@@ -468,7 +569,7 @@ main{padding-bottom:96px;min-width:0}
     var show = function () {
       clear(b);
       b.appendChild(el("div", { class: "banner" }, ["⏳ جلستك تنتهي " + fTime(exp) + ". ادخل من جديد الحين عشان ما ينقطع شغلك.",
-        el("button", { class: "btn sm", type: "button", text: "تجديد الدخول", on: { click: function () { api("logout").catch(function () {}); setToken(null); clear(b); loginScreen(); start(); } } })]));
+        el("button", { class: "btn sm", type: "button", text: "تجديد الدخول", on: { click: function () { api("logout").catch(function () {}); setToken(null); clear(b); loginScreen(); } } })]));
     };
     if (ms <= 0) show(); else warnT = setTimeout(show, Math.min(ms, 2147483000));
   }
@@ -996,7 +1097,7 @@ main{padding-bottom:96px;min-width:0}
     return el("div", { class: "opt r", style: "display:flex;background:none;border-style:dashed" }, [lab, b]);
   }
 
-  var AUD = { manager_record: "سجّل سداد", attach_receipt: "أرفق سند", web_login: "دخل اللوحة", enable: "شغّل خدمة", disable: "أوقف خدمة", edit_price: "عدّل سعر", approve: "اعتمد", reject: "رفض", edit: "عدّل", create: "أضاف", reorder: "رتّب", delete: "حذف", cancel: "ألغى", close: "أقفل" };
+  var AUD = { passkey_add: "ربط جهاز", passkey_remove: "حذف جهاز", manager_record: "سجّل سداد", attach_receipt: "أرفق سند", web_login: "دخل اللوحة", enable: "شغّل خدمة", disable: "أوقف خدمة", edit_price: "عدّل سعر", approve: "اعتمد", reject: "رفض", edit: "عدّل", create: "أضاف", reorder: "رتّب", delete: "حذف", cancel: "ألغى", close: "أقفل" };
   var ENT = { dashboard_sessions: "لوحة التحكم", services: "الخدمات", settings: "الإعدادات", setting: "الإعدادات", issue_options: "الخيارات الجاهزة", purchase: "طلب شراء", registration: "تسجيل", payment: "دفعة", maintenance_requests: "بلاغ", notice: "إشعار", custody: "العهدة", work_order: "أمر عمل", remote: "ريموت", renovation: "ترميم" };
   function audit() {
     view("audit", "audit", null, function (r) {
@@ -1020,6 +1121,29 @@ main{padding-bottom:96px;min-width:0}
       });
       app.appendChild(g);
     });
+  }
+
+  // ===================== أجهزة الدخول =====================
+  function devices() {
+    var myTab = TAB; skeleton();
+    Promise.all([authApi("devices"), pkReady]).then(function (a) {
+      if (TAB !== myTab) return;
+      var rows = a[0].rows || [], me = (load(PK) || {}).id, here = rows.some(function (x) { return x.cred_id === me; });
+      clear(app); app.appendChild(head("أجهزة الدخول", "الأجهزة اللي تدخل بالبصمة. إذا ضاع جهاز احذفه من هنا.", "more"));
+      var er = el("div", { role: "alert" }), box = card([]);
+      if (!rows.length) box.appendChild(el("p", { class: "muted", style: "margin:0", text: "ما فعّلت البصمة على أي جهاز للحين." }));
+      var ul = el("ul", { class: "list" });
+      rows.forEach(function (x) {
+        ul.appendChild(el("li", {}, [el("div", {}, [el("b", { text: x.label }), x.cred_id === me ? el("span", { class: "tg", text: "هذا الجهاز" }) : null, el("small", { class: "muted", style: "display:block", text: "انربط " + fDT(x.created_at) + (x.last_used_at ? " · آخر دخول " + fDT(x.last_used_at) : "") })]),
+          el("button", { class: "btn no sm", type: "button", text: "حذف", on: { click: function () {
+            var ok = el("button", { class: "btn no", type: "button", text: "احذف الجهاز", on: { click: function () { ok.disabled = true; authApi("remove", { id: x.id }).then(function () { if (x.cred_id === me) store(PK, null); closeSheet(); toast("انحذف الجهاز"); if (TOKEN) devices(); }).catch(function (e) { closeSheet(); toast(e.message, true); }); } } });
+            sheet("حذف " + x.label, [el("p", { class: "muted", style: "margin:0", text: "ما يقدر يدخل بالبصمة بعدها، وتتقفل الجلسات اللي انفتحت ببصمته." }), el("div", { class: "row" }, [el("button", { class: "btn ghost", type: "button", text: "إلغاء", on: { click: closeSheet } }), ok])]);
+          } } })]));
+      });
+      box.appendChild(ul); app.appendChild(box);
+      if (a[1] && !here) { var add = el("button", { class: "btn", type: "button", text: "👆 فعّل البصمة على هذا الجهاز", on: { click: function () { add.disabled = true; clear(er); pkAdd().then(function () { toast("✅ تفعّلت البصمة"); if (TAB === "devices") devices(); }).catch(function (e) { add.disabled = false; er.appendChild(el("div", { class: "err", text: pkErr(e) })); }); } } }); app.appendChild(add); app.appendChild(er); }
+      else if (!a[1]) app.appendChild(el("p", { class: "muted", text: "هذا الجهاز أو المتصفح ما يدعم الدخول بالبصمة." }));
+    }).catch(function (e) { if (TAB === myTab && TOKEN) fail(e, devices); });
   }
 
   // ===================== عملاء الحاسبة =====================
@@ -1069,7 +1193,7 @@ main{padding-bottom:96px;min-width:0}
     leadsApi("list").then(function (v) { cacheSet("leads", v); render(v); }).catch(function (e) { if (TAB !== myTab || !TOKEN) return; if (!c) fail(e, function () { go(TAB); }); else toast("ما قدرنا نحدّث: " + e.message, true); });
   }
 
-  boot();
+  if (linkKey()) linkLogin(linkKey()); else boot();
 })();
 </script>
 </body>
